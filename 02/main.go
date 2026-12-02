@@ -8,13 +8,12 @@ import (
 	"aoc/utils"
 )
 
-var WAYPOINT_COUNT Waypoint = 6
+const WAYPOINT_COUNT = 6
 
 type Waypoint uint8
 
 const (
-	WaypointUnknown Waypoint = iota
-	WaypointRed
+	WaypointRed Waypoint = iota
 	WaypointOrange
 	WaypointYellow
 	WaypointGreen
@@ -31,32 +30,31 @@ func main() {
 		waypoints[i] = convertLetterToWaypoint(letter)
 	}
 
-	fmt.Println("Part1:", calculateDistance(WaypointRed, waypoints))
+	fmt.Println("Part1:", WaypointRed.calculateDistance(waypoints))
 
 	slices.SortFunc(waypoints, func(a, b Waypoint) int {
 		return cmp.Compare(
-			getDistanceToNextWaypoint(WaypointRed, b),
-			getDistanceToNextWaypoint(WaypointRed, a),
+			WaypointRed.distanceTo(b),
+			WaypointRed.distanceTo(a),
 		)
 	})
 
-	fmt.Println("Part2:", calculateDistance(WaypointRed, waypoints))
+	fmt.Println("Part2:", WaypointRed.calculateDistance(waypoints))
 }
 
-func calculateDistance(start Waypoint, waypoints []Waypoint) uint32 {
+func (w Waypoint) calculateDistance(waypoints []Waypoint) uint32 {
 	var distance uint32
-	current := start
 
 	for _, next := range waypoints {
-		distance += getDistanceToNextWaypoint(current, next)
-		current = next
+		distance += w.distanceTo(next)
+		w = next
 	}
 
 	return distance
 }
 
-func getDistanceToNextWaypoint(current Waypoint, instruction Waypoint) uint32 {
-	return uint32((instruction-current+WAYPOINT_COUNT-1)%WAYPOINT_COUNT) + 1
+func (w Waypoint) distanceTo(next Waypoint) uint32 {
+	return uint32((next-w+WAYPOINT_COUNT-1)%WAYPOINT_COUNT) + 1
 }
 
 func convertLetterToWaypoint(letter string) Waypoint {
@@ -73,7 +71,7 @@ func convertLetterToWaypoint(letter string) Waypoint {
 		return WaypointBlue
 	case "v":
 		return WaypointViolet
-	default:
-		return WaypointUnknown
 	}
+
+	panic(fmt.Sprintf("Unknown waypoint: \"%s\"", letter))
 }
