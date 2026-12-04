@@ -10,7 +10,7 @@ import (
 )
 
 func main() {
-	input := utils.ReadFile("01", "long.txt", "\n")
+	input := utils.ReadLines("01", "long.txt", "\n")
 	idMap := parseInput(input)
 
 	fmt.Println("Part1:", getCommonIdsResult(idMap, func(a, b int) int {
